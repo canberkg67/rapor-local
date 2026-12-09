@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 export function LoginButton() {
   return (
     <Button onClick={() => signIn("google", { callbackUrl: "/dashboard" })}>
-      Google ile Giriş
+      Login with Google
     </Button>
   );
 }

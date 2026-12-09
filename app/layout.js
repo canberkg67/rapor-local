@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "Rapor Yükleme Sayfası",
-  description: "Kullanıcıların PDF olarak raporlarını yüklemesi için oluşturulmuş sayfa",
+  title: "ReportBox",
+  description: "A page for users to upload their reports as PDF files",
 };
 
 export default function RootLayout({ children }) {

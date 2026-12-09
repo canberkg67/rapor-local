@@ -1,55 +1,45 @@
-import { NextResponse } from "next/server";
-import { authOptions } from "@/lib/auth";
-import { getServerSession } from "next-auth";
-import prisma from "@/lib/prisma";
-import { writeFile } from "fs/promises";
-import path from "path";
+import { NextResponse } from "next/server"
+import { authOptions } from "@/lib/auth"
+import { getServerSession } from "next-auth"
+import prisma from "@/lib/prisma"
 
 export async function POST(req) {
-  const session = await getServerSession(authOptions);
-  if (!session) {
-    return NextResponse.redirect(new URL("/dashboard?error=unauthorized", req.url));
-  }
-
-  const formData = await req.formData();
-  const file = formData.get("pdf");
-
-  if (!file) {
-    return NextResponse.redirect(new URL("/dashboard?error=nofile", req.url));
-  }
-
   try {
-    const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
+    const session = await getServerSession(authOptions)
+    if (!session) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
 
-    const filename = `${Date.now()}-${file.name}`;
-    const filePath = path.join(process.cwd(), "public", "uploads", filename);
+    const body = await req.json()
+    const { name, url } = body
 
-    // Dosyayı diske kaydetme
-    await writeFile(filePath, buffer);
+    if (!name || !url) {
+      return NextResponse.json({ error: "Missing file name or url" }, { status: 400 })
+    }
 
-    // DB'de kullanıcının var olmasını kontrol
+    // Ensure user exists
     await prisma.user.upsert({
       where: { email: session.user.email },
       update: {},
       create: {
         email: session.user.email,
         name: session.user.name,
+        image: session.user.image || null,
       },
-    });
+    })
 
-    // PDF kaydını DB'ye ekleme
+    // Save PDF metadata
     await prisma.pdf.create({
       data: {
-        name: file.name,
-        url: `/uploads/${filename}`,
-        user: { connect: { email: session.user.email } },
+        name,
+        url,
+        userEmail: session.user.email,
       },
-    });
+    })
 
-    return NextResponse.redirect(new URL("/dashboard?success=true", req.url));
+    return NextResponse.json({ success: true })
   } catch (err) {
-    console.error("Upload error:", err);
-    return NextResponse.redirect(new URL("/dashboard?error=server", req.url));
+    console.error("Upload error:", err)
+    return NextResponse.json({ error: err.message || "Unknown server error" }, { status: 500 })
   }
 }

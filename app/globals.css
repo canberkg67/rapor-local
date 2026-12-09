@@ -43,7 +43,9 @@
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
+  --background: #F7F5F0;
+  --surface-background: #ECE7DE;
+  --dot-color: #D8CFC2;
   --foreground: oklch(0.147 0.004 49.25);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.147 0.004 49.25);
@@ -58,7 +60,7 @@
   --accent: oklch(0.97 0.001 106.424);
   --accent-foreground: oklch(0.216 0.006 56.043);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.923 0.003 48.717);
+  --border: #DED8CE;
   --input: oklch(0.923 0.003 48.717);
   --ring: oklch(0.709 0.01 56.259);
   --chart-1: oklch(0.646 0.222 41.116);
@@ -78,6 +80,8 @@
 
 .dark {
   --background: oklch(0.147 0.004 49.25);
+  --surface-background: oklch(0.216 0.006 56.043);
+  --dot-color: oklch(0.32 0.01 75);
   --foreground: oklch(0.985 0.001 106.423);
   --card: oklch(0.216 0.006 56.043);
   --card-foreground: oklch(0.985 0.001 106.423);
@@ -117,4 +121,17 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+.header-footer-background {
+  background-color: var(--surface-background);
+}
+
+.dotted-background {
+  background-image: radial-gradient(
+    circle,
+    var(--dot-color) 1px,
+    transparent 1px
+  );
+  background-size: 21px 21px;
 }

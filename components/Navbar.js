@@ -9,13 +9,14 @@ import {
   DropdownMenuItem,
 } from '@/components/ui/dropdown-menu'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
+import { signIn, signOut } from "next-auth/react";
 
 export default function Navbar({ user }) {
   return (
-    <header className="w-full px-6 py-4 border-b bg-background">
+    <header className="header-footer-background w-full px-6 py-4 border-b">
       <div className="max-w-6xl mx-auto flex justify-between items-center">
         <Link href="/" className="text-xl font-bold">
-          📄 Rapor Yükleme
+          📄 ReportBox
         </Link>
 
         <div className="flex items-center gap-4">
@@ -33,14 +34,14 @@ export default function Navbar({ user }) {
                     <Link href="/dashboard">Dashboard</Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <a href="/api/auth/signout">Çıkış</a>
+                    <button onClick={() => signOut()}>Logout</button>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </>
           ) : (
             <Button asChild>
-              <a href="/api/auth/signin">Google ile Giriş</a>
+              <button onClick={() => signIn()}>Login</button>
             </Button>
           )}
         </div>
