@@ -1,11 +1,12 @@
 #  Rapor Yükleme Sayfası Demosu
 
-Bir şirkette çalışan insanların Gmail hesapları üzerinden giriş yapıp raporlarını pdf uzantılı olarak yükleyebileceği bir sayfadır. Sadece sistemde kaydı olan maillerin girişinin yapılması sağlanabilmektedir.
+ReportBox, bir şirkette çalışan insanların Gmail hesapları üzerinden giriş yapıp raporlarını pdf uzantılı dosyalar halinde yükleyebileceği bir sayfadır.
+Giriş yapan kullanıcı,kendisinin yüklediği PDF'leri de liste halinde görebilmekte ve bunları silebilmektedir.
 
 **Kurulum**
-- npm install ile modülleri yükleyin.
-- npm prisma generate ile prismayı aktifleştirin.
-- npm run dev ile serverı başlatın.
+- npm install ile gerekli modülleri yükleyin.
+- npm prisma generate ile Prisma'yı aktifleştirin.
+- npm run dev ile sunucuyu başlatın.
 ---
 **Eklenmesi Gereken Kısımlar**
 - .env.example'ın adını .env yapın.
@@ -14,10 +15,7 @@ Bir şirkette çalışan insanların Gmail hesapları üzerinden giriş yapıp r
 - AUTH_SECRET= Bu kısma auth işlemleri için gereken NextAuth keyinizi ekleyin.
 - GOOGLE_CLIENT_ID= Google Providerı kullanmak için gereklidir.Google Console Cloud'da Yeni Oauth Projesi yaratıldıktan sonra elde edilir.
 - GOOGLE_CLIENT_SECRET= Yukarıdaki gibi Google Cloud Console'dan elde edilir.
-- lib/auth.js kısmında const allowedEmails = [
-    ...
-  ]; kısmına giriş izni verilecek gmail hesaplarını tırnak içinde ekleyin.Bunun sayesinde izin verilmeyen gmail hesaplarının sisteme girişi mümkün olmamaktadır.
-- Proje Vercel gibi bir sitede deploy edilecekse pdf dosyalarını saklanması için Vercel Blob kullanılabilir. Metadata ise Neon gibi veritabanlarında tutulabilir.  
+- Proje Vercel gibi bir sitede deploy edilecekse pdf dosyalarının saklanması için Vercel Blob kullanılabilir. Dosyaların metadatası ise Neon gibi veritabanlarında tutulabilir.  
 
   ---
 
@@ -28,6 +26,6 @@ Bir şirkette çalışan insanların Gmail hesapları üzerinden giriş yapıp r
 - NextAuth-Google Provider
 - Vercel
 
-**Çalışan Örnek**
+**Canlı Demo**
 
 - https://rapor-vercel.vercel.app/
