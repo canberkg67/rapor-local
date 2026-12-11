@@ -7,7 +7,7 @@ import Navbar from "@/components/Navbar"
 import Footer from "@/components/Footer"
 import { Button } from "@/components/ui/button"
 import { upload } from "@vercel/blob/client"
-import { FileText } from "lucide-react"
+import { FileText, Trash2 } from "lucide-react"
 import toast from "react-hot-toast"
 
 export default function DashboardPage() {
@@ -18,6 +18,7 @@ export default function DashboardPage() {
   const [pdfs, setPdfs] = useState([])
   const [loadingPdfs, setLoadingPdfs] = useState(true)
   const [pdfsError, setPdfsError] = useState(false)
+  const [deletingPdfId, setDeletingPdfId] = useState(null)
 
   const loadPdfs = useCallback(async () => {
     setLoadingPdfs(true)
@@ -94,6 +95,33 @@ export default function DashboardPage() {
     }
   }
 
+  const handleDelete = async (pdf) => {
+    if (!window.confirm(`Delete "${pdf.name}"? This cannot be undone.`)) {
+      return
+    }
+
+    try {
+      setDeletingPdfId(pdf.id)
+      const response = await fetch("/api/upload", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: pdf.id }),
+      })
+
+      if (!response.ok) {
+        throw new Error("PDF could not be deleted.")
+      }
+
+      setPdfs((currentPdfs) => currentPdfs.filter((item) => item.id !== pdf.id))
+      toast.success("PDF deleted.")
+    } catch (err) {
+      console.error("PDF delete error:", err)
+      toast.error("An error occurred while deleting the PDF.")
+    } finally {
+      setDeletingPdfId(null)
+    }
+  }
+
   return (
     <div className="flex flex-col min-h-screen">
       <Navbar user={session.user} />
@@ -133,12 +161,12 @@ export default function DashboardPage() {
               ) : (
                 <ul>
                   {pdfs.map((pdf) => (
-                    <li key={pdf.id} className="border-b last:border-b-0">
+                    <li key={pdf.id} className="flex items-center gap-2 border-b last:border-b-0">
                       <a
                         href={pdf.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-3 px-2 py-4 hover:bg-muted/50"
+                        className="flex min-w-0 flex-1 items-center gap-3 px-2 py-4 hover:bg-muted/50"
                       >
                         <FileText className="h-5 w-5 shrink-0 text-red-700" aria-hidden="true" />
                         <span className="min-w-0 flex-1 truncate">{pdf.name}</span>
@@ -146,6 +174,17 @@ export default function DashboardPage() {
                           {new Date(pdf.createdAt).toLocaleDateString()}
                         </span>
                       </a>
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="sm"
+                        disabled={deletingPdfId !== null}
+                        onClick={() => handleDelete(pdf)}
+                        aria-label={`Delete ${pdf.name}`}
+                      >
+                        <Trash2 aria-hidden="true" />
+                        {deletingPdfId === pdf.id ? "Deleting..." : "Delete"}
+                      </Button>
                     </li>
                   ))}
                 </ul>

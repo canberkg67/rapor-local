@@ -1,3 +1,4 @@
+import { del } from "@vercel/blob"
 import { NextResponse } from "next/server"
 import { authOptions } from "@/lib/auth"
 import { getServerSession } from "next-auth"
@@ -25,6 +26,46 @@ export async function GET() {
   } catch (err) {
     console.error("PDF list error:", err)
     return NextResponse.json({ error: "Unable to load PDFs" }, { status: 500 })
+  }
+}
+
+export async function DELETE(req) {
+  try {
+    const session = await getServerSession(authOptions)
+    if (!session?.user?.email) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
+
+    let body
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json({ error: "Invalid request body" }, { status: 400 })
+    }
+
+    if (typeof body?.id !== "string" || !body.id) {
+      return NextResponse.json({ error: "Missing PDF id" }, { status: 400 })
+    }
+
+    const pdf = await prisma.pdf.findFirst({
+      where: {
+        id: body.id,
+        userEmail: session.user.email,
+      },
+      select: { id: true, url: true },
+    })
+
+    if (!pdf) {
+      return NextResponse.json({ error: "PDF not found" }, { status: 404 })
+    }
+
+    await del(pdf.url)
+    await prisma.pdf.delete({ where: { id: pdf.id } })
+
+    return NextResponse.json({ success: true })
+  } catch (err) {
+    console.error("PDF delete error:", err)
+    return NextResponse.json({ error: "Unable to delete PDF" }, { status: 500 })
   }
 }
 
