@@ -6,7 +6,7 @@ import { useEffect, useState } from "react"
 import Navbar from "@/components/Navbar"
 import Footer from "@/components/Footer"
 import { Button } from "@/components/ui/button"
-import { put } from "@vercel/blob"
+import { upload } from "@vercel/blob/client"
 import toast from "react-hot-toast"
 
 export default function DashboardPage() {
@@ -29,24 +29,19 @@ export default function DashboardPage() {
     e.preventDefault()
 
     if (!file) return toast.error("PDF dosyası seçilmedi.")
+    if (file.type && file.type !== "application/pdf") {
+      return toast.error("Only PDF files are accepted.")
+    }
 
     try {
       setUploading(true)
 
-      const token = process.env.NEXT_PUBLIC_BLOB_READ_WRITE_TOKEN
-      if (!token) {
-        console.error("Blob token is missing!")
-        throw new Error("Blob token is missing.")
-      }
-
-      // Upload to Vercel Blob
       const filename = `${Date.now()}-${file.name}`
-      const blob = await put(filename, file, {
+      const blob = await upload(filename, file, {
         access: "public",
-        token: token,
+        handleUploadUrl: "/api/blob/upload",
       })
 
-      // Send metadata to your API route
       const response = await fetch("/api/upload", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -57,13 +52,13 @@ export default function DashboardPage() {
       })
 
       if (!response.ok) {
-        throw new Error("Sunucu hatası: PDF kaydedilemedi.")
+        throw new Error("Server error: PDF could not be uploaded.")
       }
 
-      toast.success("PDF başarıyla yüklendi.")
+      toast.success("PDF successfully uploaded.")
     } catch (err) {
       console.error("Upload error:", err)
-      toast.error("Yükleme sırasında bir hata oluştu.")
+      toast.error("An error occurred while uploading the PDF.")
     } finally {
       setUploading(false)
     }
@@ -74,7 +69,7 @@ export default function DashboardPage() {
       <Navbar user={session.user} />
 
       <main className="flex-grow p-8 max-w-2xl mx-auto w-full">
-        <h1 className="text-3xl font-bold mb-6">PDF Raporu Yükle</h1>
+        <h1 className="text-3xl font-bold mb-6">Upload a PDF</h1>
 
         <form onSubmit={handleUpload} className="space-y-4">
           <input
@@ -85,7 +80,7 @@ export default function DashboardPage() {
             className="block w-full file:border file:rounded file:px-4 file:py-2 file:bg-primary file:text-white"
           />
           <Button type="submit" disabled={uploading}>
-            {uploading ? "Yükleniyor..." : "Yükle"}
+            {uploading ? "Uploading..." : "Upload"}
           </Button>
         </form>
       </main>
